@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快乐冲刺赛 - 小学课堂互动答题竞赛</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ========== 赛道区域 ========== -->
+    <div id="race-area">
+      <!-- 白云（渐隐渐现 + 飘动） -->
+      <div class="clouds">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="cloud cloud-4"></div>
+      </div>
+
+      <!-- 彩旗 -->
+      <div class="flags">
+        <div class="flag"><div class="flag-cloth"></div><div class="flag-pole"></div></div>
+        <div class="flag"><div class="flag-cloth"></div><div class="flag-pole"></div></div>
+        <div class="flag"><div class="flag-cloth"></div><div class="flag-pole"></div></div>
+        <div class="flag"><div class="flag-cloth"></div><div class="flag-pole"></div></div>
+        <div class="flag"><div class="flag-cloth"></div><div class="flag-pole"></div></div>
+      </div>
+
+      <!-- 跑道 -->
+      <div class="track">
+        <div class="track-bg"></div>
+        <div class="lane-line lane-line-1"></div>
+        <div class="lane-line lane-line-2"></div>
+
+        <!-- 跑道1：红色运动员 -->
+        <div class="runner-slot runner-slot-1" id="runner-slot-1" style="transform: translateX(0px);">
+          <span class="runner-name-tag" style="color:#FF5A5A;">学生1</span>
+          <img class="runner" id="runner-1" src="assets/runner-red.svg" alt="红色运动员">
+        </div>
+
+        <!-- 跑道2：蓝色运动员 -->
+        <div class="runner-slot runner-slot-2" id="runner-slot-2" style="transform: translateX(0px);">
+          <span class="runner-name-tag" style="color:#4A90FF;">学生2</span>
+          <img class="runner" id="runner-2" src="assets/runner-blue.svg" alt="蓝色运动员">
+        </div>
+
+        <!-- 跑道3：绿色运动员 -->
+        <div class="runner-slot runner-slot-3" id="runner-slot-3" style="transform: translateX(0px);">
+          <span class="runner-name-tag" style="color:#38C172;">学生3</span>
+          <img class="runner" id="runner-3" src="assets/runner-green.svg" alt="绿色运动员">
+        </div>
+      </div>
+
+      <!-- 特效层 -->
+      <div class="effects-layer" id="effects-layer"></div>
+
+      <!-- 实时排名 -->
+      <div id="ranking-panel">
+        <h3>实时排名</h3>
+        <div class="rank-row rank-1" id="rank-1">
+          <span class="rank-icon">1st</span>
+          <span class="rank-name">学生 1（红色）</span>
+          <span class="rank-info">0分</span>
+        </div>
+        <div class="rank-row rank-2" id="rank-2">
+          <span class="rank-icon">2nd</span>
+          <span class="rank-name">学生 2（蓝色）</span>
+          <span class="rank-info">0分</span>
+        </div>
+        <div class="rank-row rank-3" id="rank-3">
+          <span class="rank-icon">3rd</span>
+          <span class="rank-name">学生 3（绿色）</span>
+          <span class="rank-info">0分</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 答题区域 ========== -->
+    <div id="quiz-area">
+      <!-- 学生 1 -->
+      <div class="student-panel panel-red" id="panel-1">
+        <div class="student-header">学生 1（红色）</div>
+        <div class="quiz-body"></div>
+      </div>
+
+      <!-- 学生 2 -->
+      <div class="student-panel panel-blue" id="panel-2">
+        <div class="student-header">学生 2（蓝色）</div>
+        <div class="quiz-body"></div>
+      </div>
+
+      <!-- 学生 3 -->
+      <div class="student-panel panel-green" id="panel-3">
+        <div class="student-header">学生 3（绿色）</div>
+        <div class="quiz-body"></div>
+      </div>
+    </div>
+
+    <!-- 控制栏 -->
+    <div id="control-bar">
+      <button class="ctrl-btn ctrl-start" id="btn-start">开始比赛</button>
+      <button class="ctrl-btn ctrl-reset" id="btn-reset">重新开始</button>
+    </div>
+  </div>
+
+  <!-- 获胜弹窗 -->
+  <div id="winner-overlay">
+    <div class="winner-card">
+      <span class="trophy">🏆</span>
+      <h1>比赛结束！</h1>
+      <div class="winner-name">学生 1（红色）</div>
+      <p id="winner-detail" style="color:#666;margin-top:6px;"></p>
+      <button class="reset-btn" id="winner-reset">再来一局</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
