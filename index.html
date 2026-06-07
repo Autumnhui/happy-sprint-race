@@ -3,14 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>快乐冲刺赛 - 小学课堂互动答题竞赛</title>
+  <title>🏃 快乐冲刺赛</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app">
-    <!-- ========== 赛道区域 ========== -->
+
+    <!-- Corner Button (only during game) -->
+    <button id="corner-btn" title="重置比赛" style="display:none">
+      <svg viewBox="0 0 24 24" width="22" height="22">
+        <path fill="currentColor" d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+      </svg>
+    </button>
+
+    <!-- ===== RACE AREA (70%) ===== -->
     <div id="race-area">
-      <!-- 白云（渐隐渐现 + 飘动） -->
+
+      <!-- Clouds layer (right to left) -->
       <div class="clouds">
         <div class="cloud cloud-1"></div>
         <div class="cloud cloud-2"></div>
@@ -18,103 +27,513 @@
         <div class="cloud cloud-4"></div>
       </div>
 
-      <!-- 彩旗 -->
-      <div class="flags">
-        <div class="flag"><div class="flag-cloth"></div><div class="flag-pole"></div></div>
-        <div class="flag"><div class="flag-cloth"></div><div class="flag-pole"></div></div>
-        <div class="flag"><div class="flag-cloth"></div><div class="flag-pole"></div></div>
-        <div class="flag"><div class="flag-cloth"></div><div class="flag-pole"></div></div>
-        <div class="flag"><div class="flag-cloth"></div><div class="flag-pole"></div></div>
-      </div>
-
-      <!-- 跑道 -->
+      <!-- Track & Runners -->
       <div class="track">
         <div class="track-bg"></div>
         <div class="lane-line lane-line-1"></div>
         <div class="lane-line lane-line-2"></div>
 
-        <!-- 跑道1：红色运动员 -->
-        <div class="runner-slot runner-slot-1" id="runner-slot-1" style="transform: translateX(0px);">
-          <span class="runner-name-tag" style="color:#FF5A5A;">学生1</span>
-          <img class="runner" id="runner-1" src="assets/runner-red.svg" alt="红色运动员">
+        <!-- Runner Slot 1 - 同学1 (red) -->
+        <div class="runner-slot runner-slot-1" style="--cloth:#FF5A5A; --primary:#FF5A5A;">
+          <span class="runner-name-tag" style="color:#FF5A5A;">同学1</span>
+          <svg class="runner" viewBox="-10 -50 240 290" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="soft-shadow-1" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/>
+                <feOffset in="blur" dx="0" dy="3" result="offsetBlur"/>
+                <feComponentTransfer>
+                  <feFuncA type="linear" slope="0.2"/>
+                </feComponentTransfer>
+                <feMerge>
+                  <feMergeNode/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g filter="url(#soft-shadow-1)">
+              <g id="leg-back-1">
+                <rect x="90" y="130" width="20" height="45" rx="10" fill="#FFD3B6" />
+                <rect x="88" y="165" width="28" height="15" rx="8" fill="var(--primary)" />
+              </g>
+              <g id="body-group-1">
+                <rect x="75" y="70" width="50" height="70" rx="25" fill="var(--cloth)" />
+                <circle cx="100" cy="100" r="8" fill="#FFFFFF" opacity="0.3" />
+              </g>
+              <g id="leg-front-1">
+                <rect x="90" y="130" width="20" height="45" rx="10" fill="#FFD3B6" />
+                <rect x="88" y="165" width="28" height="15" rx="8" fill="var(--primary)" />
+              </g>
+              <g id="head-group-1">
+                <circle cx="100" cy="40" r="45" fill="#FFD3B6" />
+                <path d="M52 40 Q55 -15 100 -10 Q145 -15 148 40 L 148 40 Q 100 25 52 40 Z" fill="#6D4C41" />
+                <g id="eyes-1">
+                  <circle cx="85" cy="40" r="4" fill="#333" />
+                  <circle cx="115" cy="40" r="4" fill="#333" />
+                </g>
+                <circle cx="72" cy="55" r="6" fill="#FF8A8A" opacity="0.4" />
+                <circle cx="128" cy="55" r="6" fill="#FF8A8A" opacity="0.4" />
+                <path d="M95 60 Q100 68 105 60" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" />
+              </g>
+              <g id="arm-front-1">
+                <rect x="92" y="95" width="16" height="40" rx="8" fill="#FFD3B6" />
+              </g>
+            </g>
+          </svg>
         </div>
 
-        <!-- 跑道2：蓝色运动员 -->
-        <div class="runner-slot runner-slot-2" id="runner-slot-2" style="transform: translateX(0px);">
-          <span class="runner-name-tag" style="color:#4A90FF;">学生2</span>
-          <img class="runner" id="runner-2" src="assets/runner-blue.svg" alt="蓝色运动员">
+        <!-- Runner Slot 2 - 同学2 (blue) -->
+        <div class="runner-slot runner-slot-2" style="--cloth:#4A90FF; --primary:#4A90FF;">
+          <span class="runner-name-tag" style="color:#4A90FF;">同学2</span>
+          <svg class="runner" viewBox="-10 -50 240 290" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="soft-shadow-2" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/>
+                <feOffset in="blur" dx="0" dy="3" result="offsetBlur"/>
+                <feComponentTransfer>
+                  <feFuncA type="linear" slope="0.2"/>
+                </feComponentTransfer>
+                <feMerge>
+                  <feMergeNode/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g filter="url(#soft-shadow-2)">
+              <g id="leg-back-2">
+                <rect x="90" y="130" width="20" height="45" rx="10" fill="#FFD3B6" />
+                <rect x="88" y="165" width="28" height="15" rx="8" fill="var(--primary)" />
+              </g>
+              <g id="body-group-2">
+                <rect x="75" y="70" width="50" height="70" rx="25" fill="var(--cloth)" />
+                <circle cx="100" cy="100" r="8" fill="#FFFFFF" opacity="0.3" />
+              </g>
+              <g id="leg-front-2">
+                <rect x="90" y="130" width="20" height="45" rx="10" fill="#FFD3B6" />
+                <rect x="88" y="165" width="28" height="15" rx="8" fill="var(--primary)" />
+              </g>
+              <g id="head-group-2">
+                <circle cx="100" cy="40" r="45" fill="#FFD3B6" />
+                <path d="M52 40 Q55 -15 100 -10 Q145 -15 148 40 L 148 40 Q 100 25 52 40 Z" fill="#6D4C41" />
+                <g id="eyes-2">
+                  <circle cx="85" cy="40" r="4" fill="#333" />
+                  <circle cx="115" cy="40" r="4" fill="#333" />
+                </g>
+                <circle cx="72" cy="55" r="6" fill="#FF8A8A" opacity="0.4" />
+                <circle cx="128" cy="55" r="6" fill="#FF8A8A" opacity="0.4" />
+                <path d="M95 60 Q100 68 105 60" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" />
+              </g>
+              <g id="arm-front-2">
+                <rect x="92" y="95" width="16" height="40" rx="8" fill="#FFD3B6" />
+              </g>
+            </g>
+          </svg>
         </div>
 
-        <!-- 跑道3：绿色运动员 -->
-        <div class="runner-slot runner-slot-3" id="runner-slot-3" style="transform: translateX(0px);">
-          <span class="runner-name-tag" style="color:#38C172;">学生3</span>
-          <img class="runner" id="runner-3" src="assets/runner-green.svg" alt="绿色运动员">
+        <!-- Runner Slot 3 - 同学3 (green) -->
+        <div class="runner-slot runner-slot-3" style="--cloth:#38C172; --primary:#38C172;">
+          <span class="runner-name-tag" style="color:#38C172;">同学3</span>
+          <svg class="runner" viewBox="-10 -50 240 290" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="soft-shadow-3" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/>
+                <feOffset in="blur" dx="0" dy="3" result="offsetBlur"/>
+                <feComponentTransfer>
+                  <feFuncA type="linear" slope="0.2"/>
+                </feComponentTransfer>
+                <feMerge>
+                  <feMergeNode/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g filter="url(#soft-shadow-3)">
+              <g id="leg-back-3">
+                <rect x="90" y="130" width="20" height="45" rx="10" fill="#FFD3B6" />
+                <rect x="88" y="165" width="28" height="15" rx="8" fill="var(--primary)" />
+              </g>
+              <g id="body-group-3">
+                <rect x="75" y="70" width="50" height="70" rx="25" fill="var(--cloth)" />
+                <circle cx="100" cy="100" r="8" fill="#FFFFFF" opacity="0.3" />
+              </g>
+              <g id="leg-front-3">
+                <rect x="90" y="130" width="20" height="45" rx="10" fill="#FFD3B6" />
+                <rect x="88" y="165" width="28" height="15" rx="8" fill="var(--primary)" />
+              </g>
+              <g id="head-group-3">
+                <circle cx="100" cy="40" r="45" fill="#FFD3B6" />
+                <path d="M52 40 Q55 -15 100 -10 Q145 -15 148 40 L 148 40 Q 100 25 52 40 Z" fill="#6D4C41" />
+                <g id="eyes-3">
+                  <circle cx="85" cy="40" r="4" fill="#333" />
+                  <circle cx="115" cy="40" r="4" fill="#333" />
+                </g>
+                <circle cx="72" cy="55" r="6" fill="#FF8A8A" opacity="0.4" />
+                <circle cx="128" cy="55" r="6" fill="#FF8A8A" opacity="0.4" />
+                <path d="M95 60 Q100 68 105 60" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" />
+              </g>
+              <g id="arm-front-3">
+                <rect x="92" y="95" width="16" height="40" rx="8" fill="#FFD3B6" />
+              </g>
+            </g>
+          </svg>
         </div>
       </div>
 
-      <!-- 特效层 -->
-      <div class="effects-layer" id="effects-layer"></div>
-
-      <!-- 实时排名 -->
+      <!-- Ranking Panel -->
       <div id="ranking-panel">
-        <h3>实时排名</h3>
-        <div class="rank-row rank-1" id="rank-1">
-          <span class="rank-icon">1st</span>
-          <span class="rank-name">学生 1（红色）</span>
-          <span class="rank-info">0分</span>
-        </div>
-        <div class="rank-row rank-2" id="rank-2">
-          <span class="rank-icon">2nd</span>
-          <span class="rank-name">学生 2（蓝色）</span>
-          <span class="rank-info">0分</span>
-        </div>
-        <div class="rank-row rank-3" id="rank-3">
-          <span class="rank-icon">3rd</span>
-          <span class="rank-name">学生 3（绿色）</span>
-          <span class="rank-info">0分</span>
-        </div>
+        <h3>🏆 排行榜</h3>
+        <div id="ranking-content"></div>
       </div>
+
     </div>
 
-    <!-- ========== 答题区域 ========== -->
+    <!-- ===== QUIZ AREA (30%) ===== -->
     <div id="quiz-area">
-      <!-- 学生 1 -->
+
+      <!-- 同学1 Panel -->
       <div class="student-panel panel-red" id="panel-1">
-        <div class="student-header">学生 1（红色）</div>
+        <div class="student-header">同学1的题目</div>
         <div class="quiz-body"></div>
       </div>
 
-      <!-- 学生 2 -->
+      <!-- 同学2 Panel -->
       <div class="student-panel panel-blue" id="panel-2">
-        <div class="student-header">学生 2（蓝色）</div>
+        <div class="student-header">同学2的题目</div>
         <div class="quiz-body"></div>
       </div>
 
-      <!-- 学生 3 -->
+      <!-- 同学3 Panel -->
       <div class="student-panel panel-green" id="panel-3">
-        <div class="student-header">学生 3（绿色）</div>
+        <div class="student-header">同学3的题目</div>
         <div class="quiz-body"></div>
+      </div>
+
+    </div>
+
+    <!-- ===== CONTROL BAR ===== -->
+    <div id="control-bar">
+      <button id="overlay-settings" class="overlay-settings-btn" title="出题设置">
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path fill="currentColor" d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+        </svg>
+      </button>
+      <div class="ctrl-center">
+        <button class="ctrl-btn ctrl-start" id="btn-start">🚀 开始比赛</button>
+        <button class="ctrl-btn ctrl-reset" id="btn-reset">🔄 重置</button>
       </div>
     </div>
 
-    <!-- 控制栏 -->
-    <div id="control-bar">
-      <button class="ctrl-btn ctrl-start" id="btn-start">开始比赛</button>
-      <button class="ctrl-btn ctrl-reset" id="btn-reset">重新开始</button>
+    <!-- ===== WINNER OVERLAY ===== -->
+    <div id="winner-overlay">
+      <div class="winner-card">
+        <h1>🎉 冠军诞生！</h1>
+        <span class="trophy">🏆</span>
+        <div class="winner-name" id="winner-name"></div>
+        <p style="font-size:18px;color:#666;margin:6px 0;">获得快乐冲刺第一名！</p>
+        <button class="reset-btn" id="btn-reset-winner">🔄 再来一局</button>
+      </div>
     </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-overlay" class="settings-overlay">
+      <div class="settings-card">
+        <h2>出题设置</h2>
+
+        <!-- Import section -->
+        <div class="import-section">
+          <div class="import-row">
+            <label class="import-label">
+              <input type="file" id="csv-import-input" accept=".csv" hidden>
+              <span class="import-btn">导入题库 CSV</span>
+            </label>
+            <span id="import-status" class="import-status"></span>
+            <button id="import-reset" class="import-reset-btn" style="display:none">还原默认题库</button>
+          </div>
+        </div>
+
+        <!-- Stats row -->
+        <div class="stats-row" id="settings-stats">
+          <div class="stat-card"><span class="stat-label">可出题目</span><span class="stat-value" id="stat-total">-</span></div>
+          <div class="stat-card"><span class="stat-label">选择题</span><span class="stat-value" id="stat-choice">-</span></div>
+          <div class="stat-card"><span class="stat-label">互动题</span><span class="stat-value" id="stat-interactive">-</span></div>
+        </div>
+
+        <div class="settings-scroll">
+          <!-- Grade -->
+          <div class="filter-section" id="sec-grade-settings">
+            <div class="filter-header" onclick="toggleSFilter('sec-grade-settings')">
+              <span class="filter-title">选择教材</span>
+              <span class="filter-toggle-btn" id="grade-toggle"></span>
+              <span class="filter-arrow">▾</span>
+            </div>
+            <div class="filter-body">
+              <div class="card-grid" id="grade-cards"></div>
+            </div>
+          </div>
+          <!-- Unit -->
+          <div class="filter-section collapsed" id="sec-unit-settings" style="display:none">
+            <div class="filter-header" onclick="toggleSFilter('sec-unit-settings')">
+              <span class="filter-title">选择单元</span>
+              <span class="filter-toggle-btn" id="unit-toggle"></span>
+              <span class="filter-arrow">▾</span>
+            </div>
+            <div class="filter-body">
+              <div class="card-grid" id="unit-cards"></div>
+            </div>
+          </div>
+          <!-- Topic -->
+          <div class="filter-section collapsed" id="sec-topic-settings" style="display:none">
+            <div class="filter-header" onclick="toggleSFilter('sec-topic-settings')">
+              <span class="filter-title">知识专题</span>
+              <span class="filter-toggle-btn" id="topic-toggle"></span>
+              <span class="filter-arrow">▾</span>
+            </div>
+            <div class="filter-body">
+              <div class="card-grid" id="topic-cards"></div>
+            </div>
+          </div>
+          <!-- Knowledge -->
+          <div class="filter-section collapsed" id="sec-knowledge-settings" style="display:none">
+            <div class="filter-header" onclick="toggleSFilter('sec-knowledge-settings')">
+              <span class="filter-title">知识点</span>
+              <span class="filter-toggle-btn" id="knowledge-toggle"></span>
+              <span class="filter-arrow">▾</span>
+            </div>
+            <div class="filter-body">
+              <div class="tag-cloud" id="knowledge-tags"></div>
+            </div>
+          </div>
+          <!-- Type chips -->
+          <div class="filter-section" id="sec-type-settings">
+            <div class="filter-header" onclick="toggleSFilter('sec-type-settings')">
+              <span class="filter-title">题型（可多选）</span>
+              <span class="filter-toggle-btn" id="type-toggle"></span>
+              <span class="filter-arrow">▾</span>
+            </div>
+            <div class="filter-body">
+              <div class="chip-row" id="type-chips"></div>
+            </div>
+          </div>
+          <!-- Question count -->
+          <div class="filter-section" id="sec-count-settings">
+            <div class="filter-header" onclick="toggleSFilter('sec-count-settings')">
+              <span class="filter-title">题目数量（每人）</span><span class="filter-arrow">▾</span>
+            </div>
+            <div class="filter-body">
+              <select id="question-count" class="question-count-select">
+                <option value="3">3 题</option>
+                <option value="5" selected>5 题</option>
+                <option value="8">8 题</option>
+                <option value="10">10 题</option>
+                <option value="15">15 题</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-actions">
+          <button id="settings-cancel" class="settings-btn-cancel">取消</button>
+          <button id="settings-confirm" class="settings-btn-confirm">确认</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- 获胜弹窗 -->
-  <div id="winner-overlay">
-    <div class="winner-card">
-      <span class="trophy">🏆</span>
-      <h1>比赛结束！</h1>
-      <div class="winner-name">学生 1（红色）</div>
-      <p id="winner-detail" style="color:#666;margin-top:6px;"></p>
-      <button class="reset-btn" id="winner-reset">再来一局</button>
-    </div>
-  </div>
-
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="questions_data.js"></script>
   <script src="script.js"></script>
+
+  <!-- GSAP Animation for Runners -->
+  <script>
+    // ============ Runner 1 (同学1, red) ============
+    const char1 = document.querySelector('.runner-slot-1 .runner g');
+    const legFront1 = document.getElementById('leg-front-1');
+    const legBack1 = document.getElementById('leg-back-1');
+    const armFront1 = document.getElementById('arm-front-1');
+    const head1 = document.getElementById('head-group-1');
+
+    if (char1 && legFront1 && legBack1 && armFront1 && head1) {
+      gsap.set(char1, { x: 0, y: 0 });
+
+      const runCycle1 = gsap.timeline({ repeat: -1 });
+
+      runCycle1.fromTo(legFront1,
+        { rotation: 45, transformOrigin: "50% 0%" },
+        { rotation: -45, duration: 0.4, ease: "power1.inOut" }, 0
+      );
+      runCycle1.to(legFront1, { rotation: 45, duration: 0.4, ease: "power1.inOut" }, 0.4);
+
+      runCycle1.fromTo(legBack1,
+        { rotation: -45, transformOrigin: "50% 0%" },
+        { rotation: 45, duration: 0.4, ease: "power1.inOut" }, 0
+      );
+      runCycle1.to(legBack1, { rotation: -45, duration: 0.4, ease: "power1.inOut" }, 0.4);
+
+      runCycle1.fromTo(armFront1,
+        { rotation: -60, transformOrigin: "50% 0%" },
+        { rotation: 40, duration: 0.4, ease: "power1.inOut" }, 0
+      );
+      runCycle1.to(armFront1, { rotation: -60, duration: 0.4, ease: "power1.inOut" }, 0.4);
+
+      gsap.to(char1, {
+        y: -20,
+        duration: 0.2,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+
+      gsap.fromTo(head1,
+        { rotation: -4, transformOrigin: "50% 100%" },
+        { rotation: 4, duration: 0.4, repeat: -1, yoyo: true, ease: "sine.inOut" }
+      );
+
+      function blink1() {
+        gsap.to("#eyes-1", {
+          scaleY: 0.1,
+          duration: 0.1,
+          yoyo: true,
+          repeat: 1,
+          transformOrigin: "50% 50%",
+          onComplete: () => {
+            setTimeout(blink1, 2500 + Math.random() * 2000);
+          }
+        });
+      }
+      blink1();
+
+      gsap.fromTo(char1,
+        { x: -5 },
+        { x: 5, duration: 1.5, repeat: -1, yoyo: true, ease: "sine.inOut" }
+      );
+    }
+
+    // ============ Runner 2 (同学2, blue) ============
+    const char2 = document.querySelector('.runner-slot-2 .runner g');
+    const legFront2 = document.getElementById('leg-front-2');
+    const legBack2 = document.getElementById('leg-back-2');
+    const armFront2 = document.getElementById('arm-front-2');
+    const head2 = document.getElementById('head-group-2');
+
+    if (char2 && legFront2 && legBack2 && armFront2 && head2) {
+      gsap.set(char2, { x: 0, y: 0 });
+
+      const runCycle2 = gsap.timeline({ repeat: -1 });
+
+      runCycle2.fromTo(legFront2,
+        { rotation: 45, transformOrigin: "50% 0%" },
+        { rotation: -45, duration: 0.4, ease: "power1.inOut" }, 0
+      );
+      runCycle2.to(legFront2, { rotation: 45, duration: 0.4, ease: "power1.inOut" }, 0.4);
+
+      runCycle2.fromTo(legBack2,
+        { rotation: -45, transformOrigin: "50% 0%" },
+        { rotation: 45, duration: 0.4, ease: "power1.inOut" }, 0
+      );
+      runCycle2.to(legBack2, { rotation: -45, duration: 0.4, ease: "power1.inOut" }, 0.4);
+
+      runCycle2.fromTo(armFront2,
+        { rotation: -60, transformOrigin: "50% 0%" },
+        { rotation: 40, duration: 0.4, ease: "power1.inOut" }, 0
+      );
+      runCycle2.to(armFront2, { rotation: -60, duration: 0.4, ease: "power1.inOut" }, 0.4);
+
+      gsap.to(char2, {
+        y: -20,
+        duration: 0.2,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+
+      gsap.fromTo(head2,
+        { rotation: -4, transformOrigin: "50% 100%" },
+        { rotation: 4, duration: 0.4, repeat: -1, yoyo: true, ease: "sine.inOut" }
+      );
+
+      function blink2() {
+        gsap.to("#eyes-2", {
+          scaleY: 0.1,
+          duration: 0.1,
+          yoyo: true,
+          repeat: 1,
+          transformOrigin: "50% 50%",
+          onComplete: () => {
+            setTimeout(blink2, 2500 + Math.random() * 2000);
+          }
+        });
+      }
+      blink2();
+
+      gsap.fromTo(char2,
+        { x: -5 },
+        { x: 5, duration: 1.5, repeat: -1, yoyo: true, ease: "sine.inOut" }
+      );
+    }
+
+    // ============ Runner 3 (同学3, green) ============
+    const char3 = document.querySelector('.runner-slot-3 .runner g');
+    const legFront3 = document.getElementById('leg-front-3');
+    const legBack3 = document.getElementById('leg-back-3');
+    const armFront3 = document.getElementById('arm-front-3');
+    const head3 = document.getElementById('head-group-3');
+
+    if (char3 && legFront3 && legBack3 && armFront3 && head3) {
+      gsap.set(char3, { x: 0, y: 0 });
+
+      const runCycle3 = gsap.timeline({ repeat: -1 });
+
+      runCycle3.fromTo(legFront3,
+        { rotation: 45, transformOrigin: "50% 0%" },
+        { rotation: -45, duration: 0.4, ease: "power1.inOut" }, 0
+      );
+      runCycle3.to(legFront3, { rotation: 45, duration: 0.4, ease: "power1.inOut" }, 0.4);
+
+      runCycle3.fromTo(legBack3,
+        { rotation: -45, transformOrigin: "50% 0%" },
+        { rotation: 45, duration: 0.4, ease: "power1.inOut" }, 0
+      );
+      runCycle3.to(legBack3, { rotation: -45, duration: 0.4, ease: "power1.inOut" }, 0.4);
+
+      runCycle3.fromTo(armFront3,
+        { rotation: -60, transformOrigin: "50% 0%" },
+        { rotation: 40, duration: 0.4, ease: "power1.inOut" }, 0
+      );
+      runCycle3.to(armFront3, { rotation: -60, duration: 0.4, ease: "power1.inOut" }, 0.4);
+
+      gsap.to(char3, {
+        y: -20,
+        duration: 0.2,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+
+      gsap.fromTo(head3,
+        { rotation: -4, transformOrigin: "50% 100%" },
+        { rotation: 4, duration: 0.4, repeat: -1, yoyo: true, ease: "sine.inOut" }
+      );
+
+      function blink3() {
+        gsap.to("#eyes-3", {
+          scaleY: 0.1,
+          duration: 0.1,
+          yoyo: true,
+          repeat: 1,
+          transformOrigin: "50% 50%",
+          onComplete: () => {
+            setTimeout(blink3, 2500 + Math.random() * 2000);
+          }
+        });
+      }
+      blink3();
+
+      gsap.fromTo(char3,
+        { x: -5 },
+        { x: 5, duration: 1.5, repeat: -1, yoyo: true, ease: "sine.inOut" }
+      );
+    }
+  </script>
+
 </body>
 </html>

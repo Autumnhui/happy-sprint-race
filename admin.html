@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>快乐冲刺 · 题库管理</title>
+<style>
+:root {
+  --blue: #4A90D9;
+  --blue-dark: #357ABD;
+  --blue-light: #EBF5FF;
+  --green: #27AE60;
+  --green-light: #E8F8F0;
+  --orange: #F39C12;
+  --orange-light: #FFF8EB;
+  --red: #E74C3C;
+  --red-light: #FDEDEC;
+  --purple: #7C3AED;
+  --purple-light: #F3EEFF;
+  --teal: #16A085;
+  --teal-light: #E0F7F4;
+  --gray-50: #F9FAFB;
+  --gray-100: #F3F4F6;
+  --gray-200: #E5E7EB;
+  --gray-300: #D1D5DB;
+  --gray-400: #9CA3AF;
+  --gray-500: #6B7280;
+  --gray-700: #374151;
+  --gray-900: #111827;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font); background: #F0F4F8; color: var(--gray-900); min-height: 100vh; }
+
+/* ===== TOPBAR ===== */
+.topbar {
+  background: #fff; border-bottom: 1px solid var(--gray-200);
+  padding: 0 24px; height: 56px; display: flex; align-items: center;
+  justify-content: space-between; box-shadow: var(--shadow-sm);
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar-title { font-size: 16px; font-weight: 700; color: var(--blue); }
+.topbar-stats { font-size: 12px; color: var(--gray-500); background: var(--gray-100); padding: 4px 12px; border-radius: 20px; }
+.topbar-right { display: flex; gap: 8px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 8px 16px;
+  border: none; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s; font-family: var(--font); white-space: nowrap;
+}
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--blue-dark); }
+.btn-success { background: var(--green); color: #fff; }
+.btn-success:hover { opacity: 0.9; }
+.btn-unsaved { background: var(--orange); color: #fff; animation: pulse 1.5s infinite; }
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(243,156,18,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(243,156,18,0); }
+}
+.btn-outline { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+.btn-outline:hover { background: var(--blue-light); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* ===== MAIN LAYOUT ===== */
+.main-wrap { max-width: 1200px; margin: 0 auto; padding: 20px 24px 40px; }
+
+/* ===== STATS CARDS ===== */
+.stats-row {
+  display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; margin-bottom: 16px;
+}
+.stat-card {
+  background: #fff; border-radius: var(--radius); padding: 14px 16px;
+  box-shadow: var(--shadow-sm); border-left: 4px solid var(--blue);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.stat-card:nth-child(2) { border-left-color: var(--green); }
+.stat-card:nth-child(3) { border-left-color: var(--purple); }
+.stat-card:nth-child(4) { border-left-color: var(--orange); }
+.stat-card:nth-child(5) { border-left-color: var(--teal); }
+.stat-label { font-size: 12px; color: var(--gray-400); }
+.stat-value { font-size: 24px; font-weight: 700; color: var(--gray-900); }
+
+/* ===== FILTER SECTION ===== */
+.filter-section {
+  background: #fff; border-radius: var(--radius); padding: 16px;
+  margin-bottom: 10px; box-shadow: var(--shadow-sm);
+}
+.filter-section.collapsed .filter-body { display: none; }
+.filter-header {
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; user-select: none;
+}
+.filter-title { font-size: 14px; font-weight: 700; color: var(--gray-700); }
+.filter-subtitle { font-size: 12px; color: var(--gray-400); margin-left: 8px; }
+.filter-arrow { font-size: 12px; color: var(--gray-400); transition: transform 0.2s; }
+.filter-section.collapsed .filter-arrow { transform: rotate(-90deg); }
+.filter-body { margin-top: 12px; }
+
+/* Grade / Unit / Topic cards */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 8px; }
+.card-grid.col2 { grid-template-columns: repeat(2,1fr); }
+.card-grid.col3 { grid-template-columns: repeat(3,1fr); }
+
+.filter-card {
+  background: var(--gray-50); border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+  padding: 12px; text-align: center; cursor: pointer; transition: all 0.15s;
+  font-size: 13px; font-weight: 600; color: var(--gray-700);
+}
+.filter-card:hover { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+.filter-card.selected { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+.filter-card .count { display: block; font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+.filter-card .label { font-size: 12px; color: var(--gray-500); }
+.filter-card.selected .label { color: var(--blue-dark); }
+
+/* Type & Difficulty chips */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 14px;
+  border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer;
+  border: 2px solid var(--gray-200); background: #fff; color: var(--gray-700);
+  transition: all 0.15s; user-select: none;
+}
+.chip:hover { border-color: var(--blue); background: var(--blue-light); }
+.chip.selected { border-color: var(--blue); background: var(--blue-light); color: var(--blue); font-weight: 700; }
+.chip .chip-count { font-size: 11px; color: var(--gray-400); }
+.chip.selected .chip-count { color: var(--blue); }
+
+/* Knowledge tags */
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; max-height: 200px; overflow-y: auto; }
+.tag-cloud::-webkit-scrollbar { width: 4px; }
+.tag-cloud::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 2px; }
+.tag {
+  display: inline-flex; padding: 4px 12px; border-radius: 14px; font-size: 12px;
+  cursor: pointer; border: 1px solid var(--gray-200); background: #fff;
+  color: var(--gray-700); transition: all 0.15s;
+}
+.tag:hover { border-color: var(--teal); background: var(--teal-light); color: var(--teal); }
+.tag.selected { border-color: var(--teal); background: var(--teal-light); color: var(--teal); font-weight: 600; }
+
+/* Toggle all */
+.toggle-btn-row { margin-top: 10px; }
+.btn-toggle-all {
+  padding: 4px 12px; border: 1px solid var(--blue); background: #fff; color: var(--blue);
+  border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; font-family: var(--font);
+  transition: all 0.15s;
+}
+.btn-toggle-all:hover { background: var(--blue-light); }
+.toggle-btn-inline { margin-left: 6px; }
+.filter-toggle-btn { margin-left: auto; margin-right: 8px; display: flex; gap: 4px; }
+
+/* ===== TABLE ===== */
+.table-wrap { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+.batch-bar {
+  display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: var(--blue-light); border-bottom: 1px solid var(--gray-200); font-size: 13px;
+}
+.batch-bar .btn { padding: 5px 12px; font-size: 12px; }
+.btn-batch-del { background: var(--red); color: #fff; border-radius: var(--radius-sm); border: none; cursor: pointer; font-family: var(--font); }
+.btn-batch-del:disabled { background: var(--gray-300); cursor: not-allowed; }
+
+.q-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.q-table th {
+  background: var(--gray-50); padding: 10px 8px; text-align: left;
+  font-weight: 600; color: var(--gray-500); border-bottom: 2px solid var(--gray-200);
+  white-space: nowrap;
+}
+.q-table td { padding: 10px 8px; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+.q-table tr:hover td { background: var(--gray-50); }
+
+.col-cb { width: 36px; text-align: center; }
+.col-id { width: 50px; color: var(--gray-400); font-size: 12px; }
+.col-grade { width: 70px; }
+.col-type { width: 90px; }
+.col-diff { width: 56px; }
+.col-score { width: 44px; text-align: center; }
+.col-question { min-width: 200px; }
+.col-unit { width: 90px; font-size: 12px; }
+.col-knowledge { width: 110px; font-size: 12px; }
+.col-answer { width: 130px; }
+.col-actions { width: 110px; white-space: nowrap; }
+
+.q-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.answer-text { font-size: 12px; color: var(--gray-500); max-width: 130px; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.type-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.type-choice { background: #E8F8F5; color: #1ABC9C; }
+.type-truefalse { background: #FEF9E7; color: #F39C12; }
+.type-drag { background: #F3E8FF; color: #7C3AED; }
+.type-drag_sort { background: #EDE9FE; color: #6D28D9; }
+.type-drag_punctuation { background: #FFF3E0; color: #FF8C00; }
+.type-match { background: #E0F7F4; color: #16A085; }
+
+.diff-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.diff-easy { background: #E8F8F0; color: #27AE60; }
+.diff-medium { background: #FFF8EB; color: #F39C12; }
+.diff-hard { background: #FDEDEC; color: #E74C3C; }
+
+.btn-danger-sm { padding: 4px 10px; background: var(--red); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: var(--font); }
+.btn-danger-sm:hover { opacity: 0.85; }
+.empty-row td { text-align: center; color: var(--gray-400); padding: 40px; }
+
+/* ===== PAGINATION ===== */
+.pagination { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
+.pagination .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.page-info { font-size: 13px; color: var(--gray-500); }
+
+/* ===== MODALS ===== */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; align-items: center; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal {
+  background: #fff; border-radius: var(--radius); width: 680px; max-height: 85vh;
+  overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--gray-200); }
+.modal-title { font-size: 16px; font-weight: 700; }
+.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--gray-400); }
+.modal-close:hover { color: var(--gray-700); }
+.modal-body { padding: 20px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--gray-200); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--gray-500); }
+.form-input, .form-select, .form-textarea {
+  padding: 8px 12px; border: 1px solid var(--gray-300); border-radius: var(--radius-sm);
+  font-size: 13px; font-family: var(--font); transition: border-color 0.15s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(74,144,217,0.15);
+}
+.form-textarea { resize: vertical; }
+.options-editor { display: flex; flex-direction: column; gap: 6px; }
+.option-row { display: flex; align-items: center; gap: 8px; }
+.option-letter { font-weight: 700; color: var(--gray-500); min-width: 20px; }
+.option-input { flex: 1; padding: 6px 10px; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 13px; font-family: var(--font); }
+.option-input:focus { outline: none; border-color: var(--blue); }
+.option-remove { background: none; border: none; color: var(--red); cursor: pointer; font-size: 16px; }
+
+/* Meta modal */
+.meta-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.meta-item { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: var(--gray-100); border-radius: 4px; font-size: 12px; }
+.meta-item button { background: none; border: none; color: var(--red); cursor: pointer; font-size: 14px; }
+.meta-add-row { display: flex; gap: 8px; }
+.meta-add-row .form-input { flex: 1; }
+
+/* Toast */
+.toast { position: fixed; top: 72px; right: 24px; background: var(--gray-900); color: #fff; padding: 10px 20px; border-radius: var(--radius-sm); font-size: 13px; z-index: 300; animation: slideIn 0.3s ease; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .stats-row { grid-template-columns: repeat(3,1fr); }
+  .card-grid { grid-template-columns: repeat(2,1fr); }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-title">快乐冲刺 · 题库管理</span>
+    <span class="topbar-stats" id="stats-badge">共 1000 题</span>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-outline btn-sm" onclick="exportCSV()">导出 CSV</button>
+    <button class="btn btn-primary" id="btn-save" onclick="saveToFile()">保存到文件</button>
+  </div>
+</header>
+
+<div class="main-wrap">
+
+<!-- STATS CARDS -->
+<section class="stats-row" id="stats-row">
+  <div class="stat-card"><span class="stat-label">当前题目</span><span class="stat-value" id="stat-total">1000</span></div>
+  <div class="stat-card"><span class="stat-label">选择题</span><span class="stat-value" id="stat-choice">-</span></div>
+  <div class="stat-card"><span class="stat-label">互动题</span><span class="stat-value" id="stat-interactive">-</span></div>
+  <div class="stat-card"><span class="stat-label">平均分值</span><span class="stat-value" id="stat-avg">-</span></div>
+  <div class="stat-card"><span class="stat-label">知识点</span><span class="stat-value" id="stat-knowledge">-</span></div>
+</section>
+
+<!-- FILTER: 选择教材 (always visible) -->
+<section class="filter-section" id="sec-grade">
+  <div class="filter-header" onclick="toggleSection('sec-grade')">
+    <div><span class="filter-title">选择教材</span><span class="filter-subtitle">点击筛选</span></div>
+    <span class="filter-toggle-btn" id="grade-toggle"></span>
+    <span class="filter-arrow">▾</span>
+  </div>
+  <div class="filter-body">
+    <div class="card-grid" id="grade-grid"></div>
+  </div>
+</section>
+
+<!-- FILTER: 选择单元 (visible after grade) -->
+<section class="filter-section collapsed" id="sec-unit" style="display:none">
+  <div class="filter-header" onclick="toggleSection('sec-unit')">
+    <div><span class="filter-title">选择单元</span><span class="filter-subtitle" id="unit-subtitle"></span></div>
+    <span class="filter-toggle-btn" id="unit-toggle"></span>
+    <span class="filter-arrow">▾</span>
+  </div>
+  <div class="filter-body">
+    <div class="card-grid col3" id="unit-grid"></div>
+  </div>
+</section>
+
+<!-- FILTER: 知识专题 (visible after unit) -->
+<section class="filter-section collapsed" id="sec-topic" style="display:none">
+  <div class="filter-header" onclick="toggleSection('sec-topic')">
+    <div><span class="filter-title">知识专题</span><span class="filter-subtitle" id="topic-subtitle"></span></div>
+    <span class="filter-toggle-btn" id="topic-toggle"></span>
+    <span class="filter-arrow">▾</span>
+  </div>
+  <div class="filter-body">
+    <div class="card-grid" id="topic-grid"></div>
+  </div>
+</section>
+
+<!-- FILTER: 知识点 (visible after topic) -->
+<section class="filter-section collapsed" id="sec-knowledge" style="display:none">
+  <div class="filter-header" onclick="toggleSection('sec-knowledge')">
+    <div><span class="filter-title">知识点</span><span class="filter-subtitle" id="knowledge-subtitle"></span></div>
+    <span class="filter-toggle-btn" id="knowledge-toggle"></span>
+    <span class="filter-arrow">▾</span>
+  </div>
+  <div class="filter-body">
+    <div class="tag-cloud" id="knowledge-cloud"></div>
+  </div>
+</section>
+
+<!-- FILTER: 题型 + 难度 (always visible) -->
+<section class="filter-section" id="sec-type-diff">
+  <div class="filter-header" onclick="toggleSection('sec-type-diff')">
+    <div><span class="filter-title">题型 & 难度</span><span class="filter-subtitle">可多选</span></div>
+    <span class="filter-toggle-btn" id="type-toggle"></span>
+    <span class="filter-toggle-btn" id="difficulty-toggle"></span>
+    <span class="filter-arrow">▾</span>
+  </div>
+  <div class="filter-body">
+    <div style="margin-bottom:10px; display:flex; align-items:center; gap:8px;">
+      <span style="font-size:12px;color:var(--gray-400);min-width:36px;">题型</span>
+      <div class="chip-row" id="type-chips"></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:12px;color:var(--gray-400);min-width:36px;">难度</span>
+      <div class="chip-row" id="difficulty-chips"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TABLE -->
+<section class="table-wrap">
+  <div class="batch-bar" id="batch-bar" style="display:none">
+    <span id="batch-count">已选 0 道题</span>
+    <button class="btn-batch-del" id="btn-batch-delete" onclick="batchDelete()" disabled>批量删除</button>
+    <button class="btn btn-outline btn-sm" onclick="clearSelection()">取消选择</button>
+  </div>
+  <table class="q-table">
+    <thead>
+      <tr>
+        <th class="col-cb"><input type="checkbox" id="select-all" onchange="toggleSelectAll()"></th>
+        <th class="col-id">ID</th>
+        <th class="col-grade">年级</th>
+        <th class="col-type">题型</th>
+        <th class="col-diff">难度</th>
+        <th class="col-score">分</th>
+        <th class="col-question">题目</th>
+        <th class="col-unit">单元</th>
+        <th class="col-knowledge">知识点</th>
+        <th class="col-answer">答案</th>
+        <th class="col-actions">操作</th>
+      </tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+  </table>
+</section>
+
+<div class="pagination" id="pagination"></div>
+
+</div><!-- /main-wrap -->
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">编辑题目</span>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="btn-submit" onclick="submitForm()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- META MODAL -->
+<div class="modal-overlay" id="meta-modal-overlay">
+  <div class="modal" style="width:480px;">
+    <div class="modal-header">
+      <span class="modal-title" id="meta-modal-title">管理</span>
+      <button class="modal-close" onclick="closeMetaModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="meta-list" id="meta-list"></div>
+      <div class="meta-add-row">
+        <input class="form-input" id="meta-new-input" placeholder="输入新值后点击添加">
+        <button class="btn btn-primary btn-sm" onclick="addMetaValue()">添加</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeMetaModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="questions_data.js"></script>
+<script>
+// ============ CONSTANTS ============
+const TYPE_LABELS = {
+  choice: '选择题', truefalse: '判断题', drag: '拖拽填空题',
+  drag_sort: '拖拽排序题', drag_punctuation: '拖拽标点题', match: '连线配对题'
+};
+const TYPE_ORDER = ['choice','truefalse','drag','drag_sort','drag_punctuation','match'];
+const DIFFICULTY_LABELS = { easy: '简单', medium: '中等', hard: '困难' };
+const DIFFICULTY_ORDER = ['easy','medium','hard'];
+const GRADE_LABELS = { '1A':'1A 一年级上','1B':'1B 一年级下','2A':'2A 二年级上','2B':'2B 二年级下' };
+const GRADE_ORDER = ['1A','1B','2A','2B'];
+
+const TOPIC_MAP = {
+  '识字写字': ['识字写字','识字','识记字词'],
+  '古诗文':   ['古诗','古诗文'],
+  '拼音':     ['拼音'],
+  '课文阅读': ['课文','课文阅读'],
+  '词语积累': ['词语积累'],
+  '句子训练': ['句子训练'],
+  '语言表达': ['语言表达'],
+  '阅读理解': ['阅读','阅读理解'],
+  '传统文化': ['传统文化'],
+  '必读书目': ['必读书目']
+};
+const TOPIC_ORDER = ['识字写字','拼音','古诗文','课文阅读','词语积累','句子训练','语言表达','阅读理解','传统文化','必读书目'];
+
+const META_TITLES = { grade:'年级',subject:'科目',unit:'单元',type:'题型',difficulty:'难度',knowledge:'知识点' };
+
+// ============ STATE ============
+let questions = JSON.parse(JSON.stringify(QUESTIONS));
+let dirty = false;
+let nextId = Math.max(...questions.map(q=>q.id)) + 1;
+let currentPage = 1;
+const PAGE_SIZE = 15;
+
+// All multi-select
+const active = { grades:new Set(), units:new Set(), topics:new Set(), knowledges:new Set(), types:new Set(), difficulties:new Set() };
+
+let editingId = null;
+let selectedIds = new Set();
+const _available = {};
+
+function toggleAllFilter(field) {
+  const items = _available[field];
+  if (!items || !items.length) return;
+  const set = active[field];
+  const allSelected = items.every(item => set.has(item));
+  if (allSelected) { items.forEach(item => set.delete(item)); }
+  else { items.forEach(item => set.add(item)); }
+  currentPage = 1; render();
+}
+
+// Meta registry
+let metaRegistry = { grade:new Set(), subject:new Set(), unit:new Set(), type:new Set(), difficulty:new Set(), knowledge:new Set() };
+let metaField = null;
+
+function initMetaRegistry() {
+  ['grade','subject','unit','type','difficulty','knowledge'].forEach(f => { metaRegistry[f]=new Set(); });
+  questions.forEach(q => { ['grade','subject','unit','type','difficulty','knowledge'].forEach(f => { if(q[f]) metaRegistry[f].add(q[f]); }); });
+  TYPE_ORDER.forEach(t => metaRegistry.type.add(t));
+  DIFFICULTY_ORDER.forEach(d => metaRegistry.difficulty.add(d));
+}
+function getMetaValues(field) { return [...metaRegistry[field]].filter(Boolean).sort(); }
+
+// ============ FILTERING ============
+function getFilteredQuestions(exclude) {
+  return questions.filter(q => {
+    if (!exclude?.includes('grades') && active.grades.size > 0 && !active.grades.has(q.grade)) return false;
+    if (!exclude?.includes('units') && active.units.size > 0 && !active.units.has(q.unit)) return false;
+    if (!exclude?.includes('topics') && active.topics.size > 0) {
+      const anyMatch = [...active.topics].some(t => {
+        const subs = TOPIC_MAP[t];
+        return subs && subs.includes(q.subject);
+      });
+      if (!anyMatch) return false;
+    }
+    if (!exclude?.includes('knowledges') && active.knowledges.size > 0 && !active.knowledges.has(q.knowledge)) return false;
+    if (!exclude?.includes('types') && active.types.size > 0 && !active.types.has(q.type)) return false;
+    if (!exclude?.includes('difficulties') && active.difficulties.size > 0 && !active.difficulties.has(q.difficulty)) return false;
+    return true;
+  });
+}
+
+function countBy(field, baseArr) {
+  const arr = baseArr || getFilteredQuestions();
+  const map = {};
+  arr.forEach(q => { const v = q[field]; map[v] = (map[v]||0)+1; });
+  return map;
+}
+
+// ============ UI COLLAPSE ============
+function toggleSection(id) {
+  document.getElementById(id).classList.toggle('collapsed');
+}
+
+// ============ RENDER ALL ============
+function render() {
+  renderGradeCards();
+  renderUnitSection();
+  renderTopicSection();
+  renderKnowledgeSection();
+  renderTypeChips();
+  renderDifficultyChips();
+  renderStats();
+  renderTable();
+}
+
+// ============ GRADE CARDS ============
+function renderGradeCards() {
+  const grid = document.getElementById('grade-grid');
+  const filtered = getFilteredQuestions(['grades']);
+  const counts = countBy('grade', filtered);
+  const allGr = GRADE_ORDER.filter(g => (counts[g]||0) > 0);
+  _available.grades = allGr;
+  const allSel = allGr.length > 0 && allGr.every(g => active.grades.has(g));
+  grid.innerHTML = GRADE_ORDER.map(g => {
+    const cnt = counts[g]||0;
+    return `<div class="filter-card ${active.grades.has(g)?'selected':''}" onclick="selectGrade('${g}')">
+      <span class="count">${cnt}</span><span class="label">${GRADE_LABELS[g]}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('grade-toggle').innerHTML = allGr.length > 0 ? `<button class="btn-toggle-all" onclick="event.stopPropagation();toggleAllFilter('grades')">${allSel?'取消全选':'全选'}</button>` : '';
+}
+
+function selectGrade(g) {
+  if (active.grades.has(g)) active.grades.delete(g); else active.grades.add(g);
+  currentPage = 1; render();
+}
+
+// ============ UNIT SECTION ============
+function renderUnitSection() {
+  const sec = document.getElementById('sec-unit');
+  sec.style.display='';
+  sec.classList.remove('collapsed');
+
+  const filtered = getFilteredQuestions(['units']);
+  const counts = countBy('unit', filtered);
+  const unitOrder = ['第一单元','第二单元','第三单元','第四单元','第五单元','第六单元','第七单元','第八单元','语文园地','课外拓展','专项复习'];
+  const units = unitOrder.filter(u => counts[u]);
+  Object.keys(counts).forEach(u => { if (!unitOrder.includes(u) && u) units.push(u); });
+
+  document.getElementById('unit-subtitle').textContent = `${units.length} 个单元`;
+  _available.units = units;
+  const unitAllSel = units.length > 0 && units.every(u => active.units.has(u));
+
+  document.getElementById('unit-grid').innerHTML = units.map(u => {
+    const cnt = counts[u]||0;
+    return `<div class="filter-card ${active.units.has(u)?'selected':''}" onclick="selectUnit('${u.replace(/'/g,"\\'")}')">
+      <span class="count">${cnt}</span><span class="label">${u}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('unit-toggle').innerHTML = units.length > 0 ? `<button class="btn-toggle-all" onclick="event.stopPropagation();toggleAllFilter('units')">${unitAllSel?'取消全选':'全选'}</button>` : '';
+}
+
+function selectUnit(u) {
+  if (active.units.has(u)) active.units.delete(u); else active.units.add(u);
+  currentPage = 1; render();
+}
+
+// ============ TOPIC SECTION ============
+function renderTopicSection() {
+  const sec = document.getElementById('sec-topic');
+  sec.style.display='';
+  sec.classList.remove('collapsed');
+
+  const filtered = getFilteredQuestions(['topics']);
+  const counts = {};
+  TOPIC_ORDER.forEach(t => {
+    const subs = TOPIC_MAP[t];
+    counts[t] = filtered.filter(q => subs.includes(q.subject)).length;
+  });
+
+  document.getElementById('topic-subtitle').textContent = `${TOPIC_ORDER.filter(t=>counts[t]>0).length} 个专题`;
+  const allT = TOPIC_ORDER.filter(t => counts[t] > 0);
+  _available.topics = allT;
+  const allSel = allT.length > 0 && allT.every(t => active.topics.has(t));
+
+  document.getElementById('topic-grid').innerHTML = TOPIC_ORDER.map(t => {
+    const cnt = counts[t]||0;
+    const cls = cnt===0 ? 'filter-card' : `filter-card ${active.topics.has(t)?'selected':''}`;
+    return `<div class="${cls}" ${cnt>0?`onclick="selectTopic('${t}')"`:''}>
+      <span class="count">${cnt}</span><span class="label">${t}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('topic-toggle').innerHTML = allT.length > 0 ? `<button class="btn-toggle-all" onclick="event.stopPropagation();toggleAllFilter('topics')">${allSel?'取消全选':'全选'}</button>` : '';
+}
+
+function selectTopic(t) {
+  if (active.topics.has(t)) active.topics.delete(t); else active.topics.add(t);
+  currentPage = 1; render();
+}
+
+// ============ KNOWLEDGE SECTION ============
+function renderKnowledgeSection() {
+  const sec = document.getElementById('sec-knowledge');
+  sec.style.display='';
+  sec.classList.remove('collapsed');
+
+  const filtered = getFilteredQuestions(['knowledges']);
+  const kMap = {};
+  filtered.forEach(q => { if (q.knowledge) kMap[q.knowledge] = (kMap[q.knowledge]||0)+1; });
+  const kps = Object.entries(kMap).sort((a,b) => b[1]-a[1]);
+
+  document.getElementById('knowledge-subtitle').textContent = `${kps.length} 个知识点`;
+  const allK = kps.map(([k]) => k);
+  _available.knowledges = allK;
+  const allSel = allK.length > 0 && allK.every(k => active.knowledges.has(k));
+
+  document.getElementById('knowledge-cloud').innerHTML = kps.map(([k,cnt]) => {
+    return `<span class="tag ${active.knowledges.has(k)?'selected':''}" onclick="selectKnowledge('${k.replace(/'/g,"\\'")}')">${k} (${cnt})</span>`;
+  }).join('');
+  document.getElementById('knowledge-toggle').innerHTML = allK.length > 0 ? `<button class="btn-toggle-all" onclick="event.stopPropagation();toggleAllFilter('knowledges')">${allSel?'取消全选':'全选'}</button>` : '';
+}
+
+function selectKnowledge(k) {
+  if (active.knowledges.has(k)) active.knowledges.delete(k); else active.knowledges.add(k);
+  currentPage = 1; render();
+}
+
+// ============ TYPE & DIFFICULTY CHIPS ============
+function renderTypeChips() {
+  const filtered = getFilteredQuestions(['types']);
+  const counts = countBy('type', filtered);
+  const allT = TYPE_ORDER.filter(t => (counts[t]||0) > 0);
+  _available.types = allT;
+  const allSel = allT.length > 0 && allT.every(t => active.types.has(t));
+  document.getElementById('type-chips').innerHTML = TYPE_ORDER.map(t => {
+    const cnt = counts[t]||0;
+    return `<span class="chip ${active.types.has(t)?'selected':''}" onclick="toggleType('${t}')">${TYPE_LABELS[t]}<span class="chip-count">${cnt}</span></span>`;
+  }).join('');
+  document.getElementById('type-toggle').innerHTML = allT.length > 0 ? `<button class="btn-toggle-all" onclick="event.stopPropagation();toggleAllFilter('types')">${allSel?'取消全选':'全选'}</button>` : '';
+}
+function toggleType(t) {
+  if (active.types.has(t)) active.types.delete(t); else active.types.add(t);
+  currentPage = 1; render();
+}
+
+function renderDifficultyChips() {
+  const filtered = getFilteredQuestions(['difficulties']);
+  const counts = countBy('difficulty', filtered);
+  const allD = DIFFICULTY_ORDER.filter(d => (counts[d]||0) > 0);
+  _available.difficulties = allD;
+  const allSel = allD.length > 0 && allD.every(d => active.difficulties.has(d));
+  document.getElementById('difficulty-chips').innerHTML = DIFFICULTY_ORDER.map(d => {
+    const cnt = counts[d]||0;
+    return `<span class="chip ${active.difficulties.has(d)?'selected':''}" onclick="toggleDifficulty('${d}')">${DIFFICULTY_LABELS[d]}<span class="chip-count">${cnt}</span></span>`;
+  }).join('');
+  document.getElementById('difficulty-toggle').innerHTML = allD.length > 0 ? `<button class="btn-toggle-all" onclick="event.stopPropagation();toggleAllFilter('difficulties')">${allSel?'取消全选':'全选'}</button>` : '';
+}
+function toggleDifficulty(d) {
+  if (active.difficulties.has(d)) active.difficulties.delete(d); else active.difficulties.add(d);
+  currentPage = 1; render();
+}
+
+// ============ STATS ============
+function renderStats() {
+  const filtered = getFilteredQuestions();
+  const total = filtered.length;
+  const choiceCount = filtered.filter(q=>q.type==='choice').length;
+  const interactiveCount = filtered.filter(q=>['drag','drag_sort','drag_punctuation','match'].includes(q.type)).length;
+  const avgScore = total>0 ? Math.round(filtered.reduce((s,q)=>s+(q.score||10),0)/total) : 0;
+  const kpCount = new Set(filtered.map(q=>q.knowledge).filter(Boolean)).size;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-choice').textContent = choiceCount;
+  document.getElementById('stat-interactive').textContent = interactiveCount;
+  document.getElementById('stat-avg').textContent = avgScore;
+  document.getElementById('stat-knowledge').textContent = kpCount;
+  document.getElementById('stats-badge').textContent = `共 ${questions.length} 题，筛选 ${total} 题`;
+}
+
+// ============ TABLE ============
+function renderTable() {
+  const filtered = getFilteredQuestions();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage-1) * PAGE_SIZE;
+  const pageItems = filtered.slice(start, start+PAGE_SIZE);
+
+  const tbody = document.getElementById('table-body');
+  if (pageItems.length === 0) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="11">没有匹配的题目</td></tr>';
+  } else {
+    tbody.innerHTML = pageItems.map(q => {
+      const typeLabel = TYPE_LABELS[q.type]||q.type;
+      const typeClass = 'type-' + (q.type||'choice');
+      const difficultyLabel = DIFFICULTY_LABELS[q.difficulty]||(q.difficulty||'');
+      const gradeDisplay = GRADE_LABELS[q.grade]||(q.grade||'');
+      let answerDisplay;
+      if (q.type==='match') {
+        answerDisplay = Array.isArray(q.answer) ? q.answer.map(p=>'['+(Array.isArray(p)?p.join(','):p)+']').join(' ') : String(q.answer);
+      } else if (Array.isArray(q.answer)) {
+        answerDisplay = q.answer.join('、');
+      } else {
+        answerDisplay = String(q.answer||'');
+      }
+      return `<tr>
+        <td class="col-cb"><input type="checkbox" ${selectedIds.has(q.id)?'checked':''} onchange="toggleQuestionSelect(${q.id},this.checked)"></td>
+        <td class="col-id">${q.id}</td>
+        <td class="col-grade">${escapeHtml(gradeDisplay)}</td>
+        <td class="col-type"><span class="type-badge ${typeClass}">${typeLabel}</span></td>
+        <td class="col-diff"><span class="diff-badge diff-${q.difficulty||'easy'}">${difficultyLabel}</span></td>
+        <td class="col-score">${q.score||10}</td>
+        <td class="col-question"><span class="q-text" title="${escapeHtml(q.question)}">${escapeHtml(q.question)}</span></td>
+        <td class="col-unit">${q.unit||''}</td>
+        <td class="col-knowledge">${q.knowledge||''}</td>
+        <td class="col-answer"><span class="answer-text">${escapeHtml(answerDisplay)}</span></td>
+        <td class="col-actions">
+          <button class="btn btn-outline btn-sm" onclick="openEditModal(${q.id})">编辑</button>
+          <button class="btn-danger-sm" onclick="deleteQuestion(${q.id})">删除</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Pagination
+  document.getElementById('pagination').innerHTML = `
+    <button class="btn btn-outline btn-sm" ${currentPage<=1?'disabled':''} onclick="goPage(${currentPage-1})">上一页</button>
+    <span class="page-info">第 ${currentPage}/${totalPages} 页（共 ${filtered.length} 题）</span>
+    <button class="btn btn-outline btn-sm" ${currentPage>=totalPages?'disabled':''} onclick="goPage(${currentPage+1})">下一页</button>
+  `;
+
+  const btnSave = document.getElementById('btn-save');
+  btnSave.className = dirty ? 'btn btn-unsaved' : 'btn btn-success';
+  btnSave.textContent = dirty ? '● 保存到文件（未保存）' : '保存到文件';
+  updateBatchUI();
+}
+
+function goPage(n) { currentPage = n; render(); }
+function escapeHtml(str) { const d=document.createElement('div'); d.textContent=str; return d.innerHTML; }
+
+// ============ BATCH SELECTION ============
+function toggleSelectAll() {
+  const cb = document.getElementById('select-all');
+  const filtered = getFilteredQuestions();
+  const start = (currentPage-1)*PAGE_SIZE;
+  const pageItems = filtered.slice(start, start+PAGE_SIZE);
+  if (cb.checked) { pageItems.forEach(q=>selectedIds.add(q.id)); }
+  else { pageItems.forEach(q=>selectedIds.delete(q.id)); }
+  updateBatchUI(); renderTable();
+}
+function toggleQuestionSelect(id,checked) {
+  if (checked) selectedIds.add(id); else selectedIds.delete(id);
+  updateBatchUI();
+}
+function clearSelection() { selectedIds.clear(); updateBatchUI(); renderTable(); }
+function updateBatchUI() {
+  const bar = document.getElementById('batch-bar');
+  const countEl = document.getElementById('batch-count');
+  const btnDel = document.getElementById('btn-batch-delete');
+  const selectAll = document.getElementById('select-all');
+  if (!bar||!countEl||!btnDel) return;
+  const filtered = getFilteredQuestions();
+  const start = (currentPage-1)*PAGE_SIZE;
+  const pageItems = filtered.slice(start, start+PAGE_SIZE);
+  const pageSelected = pageItems.filter(q=>selectedIds.has(q.id)).length;
+  countEl.textContent = `已选 ${selectedIds.size} 道题`;
+  if (selectedIds.size>0) { bar.style.display='flex'; btnDel.disabled=false; }
+  else { bar.style.display='none'; }
+  if (selectAll) {
+    if (pageSelected===pageItems.length && pageItems.length>0) { selectAll.checked=true; selectAll.indeterminate=false; }
+    else if (pageSelected>0) { selectAll.checked=false; selectAll.indeterminate=true; }
+    else { selectAll.checked=false; selectAll.indeterminate=false; }
+  }
+}
+function batchDelete() {
+  if (selectedIds.size===0) return;
+  if (!confirm(`确定删除已选的 ${selectedIds.size} 道题？此操作不可撤销。`)) return;
+  const before = questions.length;
+  questions = questions.filter(q=>!selectedIds.has(q.id));
+  selectedIds.clear(); dirty = true;
+  showToast(`已删除 ${before-questions.length} 道题`);
+  const filtered = getFilteredQuestions();
+  currentPage = Math.min(currentPage, Math.max(1,Math.ceil(filtered.length/PAGE_SIZE)));
+  render();
+}
+
+// ============ MODAL ============
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = '添加题目';
+  document.getElementById('btn-submit').textContent = '添加';
+  renderModalForm({ id:nextId, type:'choice', grade:'1A', difficulty:'easy', score:10, question:'', options:['','',''], answer:'', subject:'语文', unit:'字词', knowledge:'字词组合', correctMessage:'' });
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function openEditModal(id) {
+  editingId = id;
+  const q = questions.find(q=>q.id===id);
+  if (!q) return;
+  document.getElementById('modal-title').textContent = '编辑题目 #'+id;
+  document.getElementById('btn-submit').textContent = '保存修改';
+  renderModalForm(JSON.parse(JSON.stringify(q)));
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); editingId=null; }
+
+function renderModalForm(q) {
+  const body = document.getElementById('modal-body');
+  const isChoice = q.type==='choice';
+  const isTruefalse = q.type==='truefalse';
+  const isDrag = q.type==='drag';
+  const isDragSort = q.type==='drag_sort';
+  const isDragPunct = q.type==='drag_punctuation';
+  const isMatch = q.type==='match';
+  const needsOptions = isChoice||isDrag;
+
+  const gradeOpts = getMetaValues('grade').map(v=>`<option value="${escapeHtml(v)}" ${q.grade===v?'selected':''}>${GRADE_LABELS[v]||v}</option>`).join('');
+  const subjectOpts = getMetaValues('subject').map(v=>`<option value="${escapeHtml(v)}" ${q.subject===v?'selected':''}>${escapeHtml(v)}</option>`).join('');
+  const unitOpts = getMetaValues('unit').map(v=>`<option value="${escapeHtml(v)}" ${q.unit===v?'selected':''}>${escapeHtml(v)}</option>`).join('');
+
+  let answerDisp = '';
+  if (isMatch) { answerDisp = Array.isArray(q.answer)?JSON.stringify(q.answer):(q.answer||''); }
+  else if (Array.isArray(q.answer)) { answerDisp = q.answer.join('、'); }
+  else { answerDisp = String(q.answer||''); }
+
+  body.innerHTML = `
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">年级</label>
+        <select class="form-select" id="form-grade">${gradeOpts||'<option value="1A">1A 一年级上</option>'}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">题型</label>
+        <select class="form-select" id="form-type" onchange="onTypeChange()">
+          <option value="choice" ${q.type==='choice'?'selected':''}>选择题</option>
+          <option value="truefalse" ${q.type==='truefalse'?'selected':''}>判断题</option>
+          <option value="drag" ${q.type==='drag'?'selected':''}>拖拽填空题</option>
+          <option value="drag_sort" ${q.type==='drag_sort'?'selected':''}>拖拽排序题</option>
+          <option value="drag_punctuation" ${q.type==='drag_punctuation'?'selected':''}>拖拽标点题</option>
+          <option value="match" ${q.type==='match'?'selected':''}>连线配对题</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">难度</label>
+        <select class="form-select" id="form-difficulty">
+          <option value="easy" ${q.difficulty==='easy'?'selected':''}>简单</option>
+          <option value="medium" ${q.difficulty==='medium'?'selected':''}>中等</option>
+          <option value="hard" ${q.difficulty==='hard'?'selected':''}>困难</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">分值</label>
+        <select class="form-select" id="form-score">
+          <option value="10" ${(q.score||10)===10?'selected':''}>10分</option>
+          <option value="20" ${q.score===20?'selected':''}>20分</option>
+          <option value="30" ${q.score===30?'selected':''}>30分</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">科目</label>
+        <select class="form-select" id="form-subject">${subjectOpts||'<option value="">--</option>'}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">单元</label>
+        <select class="form-select" id="form-unit">${unitOpts||'<option value="">--</option>'}</select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">知识点</label>
+        <input class="form-input" id="form-knowledge" value="${escapeHtml(q.knowledge||'')}" placeholder="如：古诗背诵" list="knowledge-list">
+        <datalist id="knowledge-list">${getMetaValues('knowledge').map(v=>`<option value="${escapeHtml(v)}">`).join('')}</datalist>
+      </div>
+      <div class="form-group">
+        <label class="form-label">答对鼓励语</label>
+        <input class="form-input" id="form-correctMessage" value="${escapeHtml(q.correctMessage||'')}" placeholder="如：真棒！">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">题目内容</label>
+      <textarea class="form-textarea" id="form-question" rows="2">${escapeHtml(q.question)}</textarea>
+    </div>
+    <div id="options-area">
+      ${(isChoice||isDrag)?`
+        <div class="form-group">
+          <label class="form-label">${isDrag?'选项（可拖拽词块）':'选项'}</label>
+          <div class="options-editor" id="options-editor">
+            ${(q.options||(isDrag?['','','','']:['','',''])).map((opt,i)=>`
+              <div class="option-row">
+                <span class="option-letter">${isDrag?String(i+1):'ABCD'[i]}</span>
+                <input class="option-input" value="${escapeHtml(opt)}" data-index="${i}">
+                <button class="option-remove" onclick="removeOption(this)" title="删除">×</button>
+              </div>
+            `).join('')}
+          </div>
+          <button class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="addOption()">+ 添加选项</button>
+        </div>
+      `:''}
+      ${isChoice?`
+        <div class="form-group"><label class="form-label">正确答案</label><input class="form-input" id="form-answer" value="${escapeHtml(String(q.answer||''))}" placeholder="如：A"></div>
+      `:isTruefalse?`
+        <div class="form-group"><label class="form-label">正确答案</label><select class="form-select" id="form-answer"><option value="对" ${q.answer==='对'?'selected':''}>对 (✓)</option><option value="错" ${q.answer==='错'?'selected':''}>错 (✗)</option></select></div>
+      `:isDrag?`
+        <div class="form-group"><label class="form-label">正确答案（逗号分隔）</label><input class="form-input" id="form-answer" value="${escapeHtml(Array.isArray(q.answer)?q.answer.join('、'):(q.answer||''))}" placeholder="如：去、鸟"><p style="margin-top:4px;font-size:12px;color:var(--gray-400);">题目中用 <code>___</code> 标记空缺。</p></div>
+      `:isDragSort?`
+        <div class="form-group"><label class="form-label">正确答案（正确排序，逗号分隔）</label><input class="form-input" id="form-answer" value="${escapeHtml(Array.isArray(q.answer)?q.answer.join('、'):(q.answer||''))}" placeholder="如：撇、捺"></div>
+      `:isDragPunct?`
+        <div class="form-group"><label class="form-label">正确答案（标点，逗号分隔）</label><input class="form-input" id="form-answer" value="${escapeHtml(Array.isArray(q.answer)?q.answer.join('、'):(q.answer||''))}" placeholder="如：，、。"></div>
+      `:isMatch?`
+        <div class="form-group"><label class="form-label">正确答案（JSON：[[左1,右1],[左2,右2]]）</label><textarea class="form-textarea" id="form-answer" rows="4" placeholder="如：[[&quot;日&quot;,&quot;太阳&quot;],[&quot;月&quot;,&quot;月亮&quot;]]">${escapeHtml(answerDisp)}</textarea></div>
+      `:''}
+    </div>
+  `;
+}
+
+function onTypeChange() {
+  const type = document.getElementById('form-type').value;
+  renderModalForm({
+    type, grade: document.getElementById('form-grade').value,
+    difficulty: document.getElementById('form-difficulty').value,
+    score: parseInt(document.getElementById('form-score').value,10)||10,
+    question: document.getElementById('form-question').value,
+    options: (type==='choice'||type==='drag')?getOptionsFromForm():[],
+    answer: type==='truefalse'?'对':'',
+    subject: document.getElementById('form-subject').value,
+    unit: document.getElementById('form-unit').value,
+    knowledge: document.getElementById('form-knowledge')?.value||'',
+    correctMessage: document.getElementById('form-correctMessage')?.value||'',
+  });
+}
+function getOptionsFromForm() {
+  const rows = document.querySelectorAll('#options-editor .option-input');
+  return Array.from(rows).map(r=>r.value);
+}
+function addOption() {
+  const editor = document.getElementById('options-editor');
+  const idx = editor.children.length;
+  const isDrag = document.getElementById('form-type').value==='drag';
+  const letter = isDrag ? String(idx+1) : ('ABCDEFGH'[idx]||idx);
+  const div = document.createElement('div'); div.className='option-row';
+  div.innerHTML = `<span class="option-letter">${letter}</span><input class="option-input" value="" data-index="${idx}"><button class="option-remove" onclick="removeOption(this)">×</button>`;
+  editor.appendChild(div);
+}
+function removeOption(btn) {
+  const editor = document.getElementById('options-editor');
+  if (editor.children.length<=2) return;
+  btn.closest('.option-row').remove();
+  const isDrag = document.getElementById('form-type').value==='drag';
+  editor.querySelectorAll('.option-letter').forEach((el,i)=>{ el.textContent=isDrag?String(i+1):('ABCDEFGH'[i]||i); });
+}
+
+function submitForm() {
+  const type = document.getElementById('form-type').value;
+  const question = document.getElementById('form-question').value.trim();
+  const grade = document.getElementById('form-grade').value;
+  const difficulty = document.getElementById('form-difficulty').value;
+  const score = parseInt(document.getElementById('form-score').value,10)||10;
+  const subject = document.getElementById('form-subject').value;
+  const unit = document.getElementById('form-unit').value;
+  const knowledge = document.getElementById('form-knowledge').value.trim();
+  const correctMessage = document.getElementById('form-correctMessage').value.trim();
+  if (!question) { alert('请输入题目内容'); return; }
+  let options=[], answer;
+  if (type==='choice') {
+    options = getOptionsFromForm().filter(o=>o.trim());
+    if (options.length<2) { alert('至少需要2个选项'); return; }
+    answer = document.getElementById('form-answer').value.trim();
+    if (!answer) { alert('请填写正确答案'); return; }
+  } else if (type==='drag') {
+    options = getOptionsFromForm().filter(o=>o.trim());
+    if (options.length<2) { alert('至少需要2个选项'); return; }
+    const raw = document.getElementById('form-answer').value.trim();
+    if (!raw) { alert('请填写正确答案'); return; }
+    answer = raw.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+    if (!answer.length) { alert('请填写正确答案'); return; }
+  } else if (type==='truefalse') {
+    answer = document.getElementById('form-answer').value;
+  } else if (type==='drag_sort') {
+    const raw = document.getElementById('form-answer').value.trim();
+    if (!raw) { alert('请填写正确答案'); return; }
+    answer = raw.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+    if (!answer.length) { alert('请填写正确答案'); return; }
+  } else if (type==='drag_punctuation') {
+    const raw = document.getElementById('form-answer').value.trim();
+    if (!raw) { alert('请填写正确答案'); return; }
+    answer = raw.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+    if (!answer.length) { alert('请填写正确答案'); return; }
+  } else if (type==='match') {
+    const raw = document.getElementById('form-answer').value.trim();
+    if (!raw) { alert('请填写正确答案'); return; }
+    try { answer = JSON.parse(raw); } catch(e) { alert('JSON格式错误'); return; }
+    if (!Array.isArray(answer)||!answer.length) { alert('答案必须为非空数组'); return; }
+    for (const p of answer) { if (!Array.isArray(p)||p.length!==2) { alert('每个配对应为[左,右]格式'); return; } }
+  }
+  const qData = { type,question,grade,difficulty,score,subject,unit,knowledge,correctMessage,answer };
+  if (type==='choice'||type==='drag') qData.options=options;
+  if (editingId!==null) {
+    const idx = questions.findIndex(q=>q.id===editingId);
+    if (idx===-1) return;
+    questions[idx] = {...questions[idx],...qData};
+    showToast('题目 #'+editingId+' 已更新');
+  } else {
+    qData.id = nextId++;
+    questions.push(qData);
+    showToast('题目 #'+qData.id+' 已添加');
+  }
+  if (qData.grade) metaRegistry.grade.add(qData.grade);
+  if (qData.subject) metaRegistry.subject.add(qData.subject);
+  if (qData.unit) metaRegistry.unit.add(qData.unit);
+  if (qData.difficulty) metaRegistry.difficulty.add(qData.difficulty);
+  if (qData.knowledge) metaRegistry.knowledge.add(qData.knowledge);
+  dirty = true; closeModal(); render();
+}
+
+// ============ DELETE ============
+function deleteQuestion(id) {
+  if (!confirm('确定删除题目 #'+id+' 吗？')) return;
+  questions = questions.filter(q=>q.id!==id);
+  dirty = true; showToast('题目 #'+id+' 已删除'); render();
+}
+
+// ============ SAVE / EXPORT ============
+function saveToFile() {
+  const qs = questions;
+  const qLines = qs.map((q,i)=>{ const comma=i<qs.length-1?',':''; return '  '+JSON.stringify(q)+comma; });
+  const dataStr = 'const QUESTIONS = [\n'+qLines.join('\n')+'\n];\n';
+  downloadBlob(dataStr,'questions_data.js','application/javascript');
+  dirty = false; showToast('已下载 questions_data.js'); render();
+}
+function exportCSV() {
+  const filtered = getFilteredQuestions();
+  const header = 'ID,年级,题型,难度,分值,题目,单元,知识点,答案,科目\n';
+  const rows = filtered.map(q=>{
+    let ans = Array.isArray(q.answer)?q.answer.join('、'):String(q.answer||'');
+    return [q.id,q.grade,TYPE_LABELS[q.type]||q.type,DIFFICULTY_LABELS[q.difficulty]||'',q.score||10,q.question,q.unit||'',q.knowledge||'',ans,q.subject||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',');
+  }).join('\n');
+  downloadBlob('\uFEFF'+header+rows,'题库导出.csv','text/csv;charset=utf-8');
+  showToast('CSV 已下载');
+}
+function downloadBlob(content,filename,mime) {
+  const blob = new Blob([content],{type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+// ============ TOAST ============
+function showToast(msg) {
+  const t = document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2500);
+}
+
+// ============ META MODAL ============
+function openMetaModal(field) {
+  metaField = field;
+  document.getElementById('meta-modal-title').textContent = '管理'+META_TITLES[field];
+  document.getElementById('meta-new-input').value = '';
+  renderMetaList();
+  document.getElementById('meta-modal-overlay').classList.add('show');
+}
+function closeMetaModal() { document.getElementById('meta-modal-overlay').classList.remove('show'); }
+function renderMetaList() {
+  const values = getMetaValues(metaField);
+  document.getElementById('meta-list').innerHTML = values.map(v=>{
+    const label = metaField==='type'?(TYPE_LABELS[v]||v):(metaField==='grade'?(GRADE_LABELS[v]||v):v);
+    return `<span class="meta-item">${escapeHtml(label)}<button onclick="removeMetaValue('${v.replace(/'/g,"\\'")}')">×</button></span>`;
+  }).join('');
+}
+function addMetaValue() {
+  const input = document.getElementById('meta-new-input');
+  const v = input.value.trim();
+  if (!v) return;
+  metaRegistry[metaField].add(v);
+  input.value = '';
+  renderMetaList();
+}
+function removeMetaValue(v) {
+  metaRegistry[metaField].delete(v);
+  questions.forEach(q=>{ if(q[metaField]===v) q[metaField]=''; });
+  dirty = true;
+  renderMetaList();
+  render();
+}
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded',()=>{
+  initMetaRegistry();
+  render();
+});
+document.getElementById('modal-overlay').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+document.getElementById('meta-modal-overlay').addEventListener('click',function(e){ if(e.target===this) closeMetaModal(); });
+</script>
+</body>
+</html>
