@@ -1,3 +1,158 @@
+// ============ TOUCH DRAG POLYFILL ============
+// HTML5 Drag API doesn't work on touch devices. This polyfill intercepts
+// touch events on [draggable] elements and translates them into the
+// standard drag events (dragstart / dragover / dragleave / drop / dragend).
+(function () {
+  if (!('ontouchstart' in window)) return;
+
+  let dragSource = null;       // the element being dragged
+  let ghost = null;            // visual clone following the finger
+  let touchId = null;          // active touch identifier
+  let startX, startY;          // touch-start coordinates
+  let hasMoved = false;        // whether the touch has moved beyond threshold
+  const THRESHOLD = 10;        // px threshold before drag kicks in
+
+  function findDraggable(el) {
+    while (el && el !== document.documentElement) {
+      if (el.draggable) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function elementUnderTouch(x, y) {
+    ghost.style.display = 'none';
+    const el = document.elementFromPoint(x, y);
+    ghost.style.display = '';
+    return el;
+  }
+
+  function dispatchDragEvent(target, type, dataTransfer) {
+    const e = new DragEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      dataTransfer: dataTransfer || new DataTransfer(),
+    });
+    target.dispatchEvent(e);
+    return e;
+  }
+
+  document.addEventListener('touchstart', function (e) {
+    if (dragSource) return; // already dragging
+    const touch = e.changedTouches[0];
+    const target = findDraggable(e.target);
+    if (!target) return;
+
+    dragSource = target;
+    touchId = touch.identifier;
+    startX = touch.clientX;
+    startY = touch.clientY;
+    hasMoved = false;
+  }, { passive: false });
+
+  document.addEventListener('touchmove', function (e) {
+    if (!dragSource) return;
+
+    let touch = null;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === touchId) {
+        touch = e.changedTouches[i];
+        break;
+      }
+    }
+    if (!touch) return;
+
+    const dx = touch.clientX - startX;
+    const dy = touch.clientY - startY;
+
+    if (!hasMoved) {
+      if (Math.abs(dx) < THRESHOLD && Math.abs(dy) < THRESHOLD) return;
+      hasMoved = true;
+
+      // Create dataTransfer and dispatch dragstart
+      const dt = new DataTransfer();
+      dt.setData('text/plain', dragSource.textContent.trim());
+      dt.effectAllowed = 'move';
+      const startEvt = dispatchDragEvent(dragSource, 'dragstart', dt);
+      if (startEvt.defaultPrevented) {
+        dragSource = null;
+        return;
+      }
+      dragSource.classList.add('dragging');
+
+      // Create ghost element
+      ghost = dragSource.cloneNode(true);
+      ghost.style.position = 'fixed';
+      ghost.style.zIndex = '99999';
+      ghost.style.pointerEvents = 'none';
+      ghost.style.opacity = '0.85';
+      ghost.style.width = dragSource.offsetWidth + 'px';
+      ghost.style.transform = 'scale(1.05)';
+      ghost.style.boxShadow = '0 4px 16px rgba(0,0,0,0.25)';
+      document.body.appendChild(ghost);
+    }
+
+    // Update ghost position
+    ghost.style.left = (touch.clientX - ghost.offsetWidth / 2) + 'px';
+    ghost.style.top = (touch.clientY - ghost.offsetHeight / 2) + 'px';
+
+    // Fire dragover on element under touch
+    const elUnder = elementUnderTouch(touch.clientX, touch.clientY);
+    dispatchDragEvent(elUnder, 'dragover', new DataTransfer());
+
+    e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener('touchend', function (e) {
+    if (!dragSource) return;
+
+    let touch = null;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === touchId) {
+        touch = e.changedTouches[i];
+        break;
+      }
+    }
+
+    // Clean up ghost
+    if (ghost) {
+      ghost.remove();
+      ghost = null;
+    }
+
+    if (hasMoved && touch) {
+      // Fire drop on element under finger
+      const dt = new DataTransfer();
+      dt.setData('text/plain', dragSource.textContent.trim());
+      const elUnder = elementUnderTouch(touch.clientX, touch.clientY);
+      dispatchDragEvent(elUnder, 'drop', dt);
+
+      // Fire dragleave on any element with drag-over
+      document.querySelectorAll('.drag-over').forEach(el => {
+        el.classList.remove('drag-over');
+      });
+    }
+
+    // Fire dragend
+    dispatchDragEvent(dragSource, 'dragend', new DataTransfer());
+    dragSource.classList.remove('dragging');
+    dragSource = null;
+    touchId = null;
+    hasMoved = false;
+  }, { passive: false });
+
+  document.addEventListener('touchcancel', function () {
+    if (ghost) { ghost.remove(); ghost = null; }
+    if (dragSource) {
+      dragSource.classList.remove('dragging');
+      dispatchDragEvent(dragSource, 'dragend', new DataTransfer());
+      dragSource = null;
+    }
+    touchId = null;
+    hasMoved = false;
+  });
+})();
+
 // ============ STATE ============
 let TOTAL_QUESTIONS = 5;
 const TOTAL_PLAYERS = 3;
